@@ -1,0 +1,38 @@
+from pathlib import Path
+from transcriber import transcribe_chunk, save_transcription
+
+DOWNLOAD_DIR = Path("downloads")
+TRANSCRIPT_DIR = Path("transcripts")
+
+TRANSCRIPT_DIR.mkdir(exist_ok=True)
+
+chunks = sorted(DOWNLOAD_DIR.glob("*_chunk_*.wav"))
+
+if not chunks:
+    raise FileNotFoundError(
+        "No audio chunks found. Run audio_processor.py first."
+    )
+
+audio_chunk = str(chunks[0])
+
+print(f"\nTesting Whisper on: {audio_chunk}")
+
+transcript = transcribe_chunk(
+    audio_chunk,
+    language="english"
+)
+
+print("\n" + "=" * 60)
+print("TRANSCRIPTION RESULT")
+print("=" * 60)
+
+print(transcript)
+
+output_file = TRANSCRIPT_DIR / "whisper_test_transcript.txt"
+
+save_transcription(
+    transcript,
+    str(output_file)
+)
+
+print("\nWhisper test completed successfully.")
